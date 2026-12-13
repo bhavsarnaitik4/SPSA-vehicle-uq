@@ -117,40 +117,53 @@ clean-set error detection. Results and plots are in `artifacts/`.
 
 ## Phase 2 — Perturbation-based reliability
 
-**Status: Not started.**
+**Status: Complete.** Full seven-condition evaluations ran on the validation
+and test splits. See [Phase 2 results](phase2-results.md).
 
-- [ ] **2.1 Degradation definitions:** Implement deterministic blur and
+- [x] **2.1 Degradation definitions:** Implement deterministic blur and
   resolution degradation with explicit severity settings; document transform
   order and image value range. Add other degradations only as a named,
   reproducible extension.
-- [ ] **2.2 Evaluation matrix:** Apply each degradation/severity consistently
+- [x] **2.2 Evaluation matrix:** Apply each degradation/severity consistently
   to validation and test images. Keep validation for choices and test for final
   reporting.
-- [ ] **2.3 Uncertainty comparison:** Compare SPSA uncertainty to single-pass
+- [x] **2.3 Uncertainty comparison:** Compare SPSA uncertainty to single-pass
   MSP and entropy under clean and degraded inputs; report classification
   accuracy/macro F1 and error-detection AUROC/AUPRC.
-- [ ] **2.4 Reliability analysis:** Check whether uncertainty changes with
+- [x] **2.4 Reliability analysis:** Check whether uncertainty changes with
   degradation severity and tracks errors. Include the comparison between
   degraded-image single-pass uncertainty and SPSA-based perturbation
   uncertainty, clearly describing each input protocol.
-- [ ] **2.5 MLflow evidence:** Track degradation types/severity, metrics,
+- [x] **2.5 MLflow evidence:** Track degradation types/severity, metrics,
   configuration and plots.
 
 **Planned tests**
 
-- [ ] Unit test: degradation functions preserve image shape, channel count,
+- [x] Unit test: degradation functions preserve image shape, channel count,
   dtype/range and labels, and do not mutate their inputs.
-- [ ] Unit test: same severity and seed reproduce the same degraded image;
+- [x] Unit test: same severity and seed reproduce the same degraded image;
   increasing blur/downsampling severity has the documented effect.
-- [ ] Integration test: clean and degraded evaluation uses matching sample
+- [x] Integration test: clean and degraded evaluation uses matching sample
   IDs/labels and emits a result for every configured severity and metric.
-- [ ] Regression test: severity zero or identity mode matches clean input and
+- [x] Regression test: severity zero or identity mode matches clean input and
   clean evaluation outputs.
-- [ ] MLflow integration test: degradation parameters and result artifacts are
+- [x] MLflow integration test: degradation parameters and result artifacts are
   logged and retrievable.
 
 **Acceptance evidence:** degradation unit/integration checks, severity
 configuration, per-severity results and plots, and MLflow run evidence.
+
+**Verification (2026-12-13):** The complete suite passes 21 tests. Both splits
+were evaluated at K=2, epsilon 0.005, seed 42 with all seven conditions.
+Test-run ID: `55fec817b6a64eb7a02773f9bd348e6f`; validation-run ID:
+`3bd20a3536b74ff29accb20dd5760ccc`; both are in `mlflow_phase2.db`. Test
+metrics, validation metrics, and plots are in `artifacts/phase2_*`.
+
+Test accuracy dropped from 0.8705 clean to 0.4936 under sigma-3 blur and 0.2336
+at 28-pixel resolution. Under those two strongest corruptions, `s_dir` AUROC
+was 0.4931 and 0.4924, while MSP was 0.6823 and 0.5967 and entropy was 0.6825
+and 0.6134. SPSA sensitivity approached chance as the images degraded;
+single-pass MSP/entropy remained stronger error-ranking signals.
 
 ## Phase 3 — Calibration and model comparison
 
@@ -268,3 +281,4 @@ successful build/smoke evidence, MLflow run, and documented end-to-end command.
 | 2026-12-13 | 0 | Reviewed source, checkpoint, saved results, plots and MLflow artifacts; wrote [implementation plan](implementation-plan.md). | Complete |
 | 2026-12-13 | Tracker | Added this requirements map, progress checklist, and phase-specific planned tests. | Complete |
 | 2026-12-13 | 1 | Reused `torch_gpu` Conda environment; installed only missing `datasets` and `seaborn`; all 11 tests passed; preflight, validation sweep, clean test evaluation and MLflow logging completed and preserved in `mlflow_phase1.db`. | Complete |
+| 2026-12-13 | 2 | Added deterministic blur/resolution corruption evaluation, tests, plots and result documentation; all seven conditions completed on validation and test splits; runs stored in `mlflow_phase2.db`. | Complete |

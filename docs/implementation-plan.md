@@ -80,7 +80,7 @@ detection. Full metrics and plots are in `artifacts/`.
 **Deliverables:** baseline result table, reproducible run configuration,
 figures, and updated MLflow records.
 
-### Phase 2 — Perturbation-based reliability
+### Phase 2 — Perturbation-based reliability (complete)
 
 - Define deterministic image degradations and severity levels, including blur
   and reduced resolution; consider noise/compression only if scope and time
@@ -96,6 +96,12 @@ figures, and updated MLflow records.
 
 **Deliverables:** degradation configuration, per-severity metrics and plots,
 tracked artifacts, and a concise reliability analysis.
+
+**Completed:** deterministic Gaussian blur (sigma 0.5/1.5/3.0 pixels) and
+resolution reductions (112/56/28 pixels) were evaluated on all 1,114 validation
+and 7,330 test images. Full results, conclusions and the plot are in
+[`phase2-results.md`](phase2-results.md); MLflow runs are in
+`mlflow_phase2.db`.
 
 ### Phase 3 — Calibration and model comparison
 
