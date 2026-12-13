@@ -10,4 +10,5 @@ datasets/
 outputs/
 mlruns/
 mlartifacts/
+checkpoints/phase3/
 *.log

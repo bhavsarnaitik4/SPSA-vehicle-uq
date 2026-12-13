@@ -103,7 +103,7 @@ and 7,330 test images. Full results, conclusions and the plot are in
 [`phase2-results.md`](phase2-results.md); MLflow runs are in
 `mlflow_phase2.db`.
 
-### Phase 3 — Calibration and model comparison
+### Phase 3 — Calibration and model comparison (complete)
 
 - Implement multiclass ECE with documented binning and multiclass Brier score;
   report accuracy and NLL alongside them.
@@ -119,6 +119,13 @@ and 7,330 test images. Full results, conclusions and the plot are in
 
 **Deliverables:** calibration metrics, reliability diagrams, temperature
 scaling parameters fit on validation data, and model comparison tables.
+
+**Completed:** Three supported backbones were compared under the same split,
+seed, and three-epoch frozen-feature/head-training budget. Temperature scaling
+was fit on clean validation logits only. The ResNet-50 was also evaluated for
+clean, blur, reduced-resolution, and two-sided SPSA-input calibration on
+validation and test data. See [`phase3-results.md`](phase3-results.md); run
+metadata and metrics are in `mlflow_phase3.db`.
 
 ### Phase 4 — Computational overhead and MLOps packaging
 

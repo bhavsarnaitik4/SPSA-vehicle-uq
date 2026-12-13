@@ -167,48 +167,60 @@ single-pass MSP/entropy remained stronger error-ranking signals.
 
 ## Phase 3 — Calibration and model comparison
 
-**Status: Not started.**
+**Status: Complete.** Calibration metrics, validation-only scaling,
+three-backbone comparison, perturbed calibration, tests, and MLflow tracking
+are complete. See [Phase 3 results](phase3-results.md).
 
-- [ ] **3.1 ECE:** Implement expected calibration error with an explicitly
+- [x] **3.1 ECE:** Implement expected calibration error with an explicitly
   documented binning strategy, class-confidence definition, and empty-bin
   handling.
-- [ ] **3.2 Brier score:** Implement multiclass Brier score with a documented
+- [x] **3.2 Brier score:** Implement multiclass Brier score with a documented
   normalization convention; report accuracy and NLL alongside calibration
   metrics.
-- [ ] **3.3 Temperature scaling:** Fit one scalar temperature on validation
+- [x] **3.3 Temperature scaling:** Fit one scalar temperature on validation
   logits only; preserve the unscaled model and evaluate both on the untouched
   test set.
-- [ ] **3.4 Calibration under perturbation:** Report ECE/Brier (and selected
+- [x] **3.4 Calibration under perturbation:** Report ECE/Brier (and selected
   supporting metrics) on clean and degraded images, before/after scaling. Add a
   defined SPSA input-perturbation calibration protocol and state whether
   calibration scores come from clean, degraded, or perturbed logits.
-- [ ] **3.5 Model comparison:** Compare supported backbones under controlled
+- [x] **3.5 Model comparison:** Compare supported backbones under controlled
   split, training budget and calibration procedure; report performance and
   reliability metrics.
-- [ ] **3.6 MLflow evidence:** Log binning/scaling/model/degradation settings,
+- [x] **3.6 MLflow evidence:** Log binning/scaling/model/degradation settings,
   fitted temperature, metrics and reliability diagrams.
 
 **Planned tests**
 
-- [ ] Unit test: ECE and multiclass Brier match hand-computed toy examples,
+- [x] Unit test: ECE and multiclass Brier match hand-computed toy examples,
   including perfect and confidently wrong predictions.
-- [ ] Unit test: ECE bin boundary, probability normalization, and empty-bin
+- [x] Unit test: ECE bin boundary, probability normalization, and empty-bin
   conventions are stable and documented.
-- [ ] Unit test: temperature scaling preserves class argmax for positive
+- [x] Unit test: temperature scaling preserves class argmax for positive
   temperatures and fitting reduces or does not increase validation NLL within
   optimizer tolerance on a known synthetic case.
-- [ ] Leakage test: temperature fitting receives validation data only; test
+- [x] Leakage test: temperature fitting receives validation data only; test
   labels/logits are not used by fit code.
-- [ ] Integration test: all supported model heads produce compatible logits
+- [x] Integration test: all supported model heads produce compatible logits
   and calibration metrics for a shared synthetic batch.
-- [ ] Integration test: clean/degraded/SPSA-perturbed calibration evaluation
+- [x] Integration test: clean/degraded/SPSA-perturbed calibration evaluation
   emits the full configured metric set and diagrams.
-- [ ] MLflow integration test: temperature and calibration configuration,
+- [x] MLflow integration test: temperature and calibration configuration,
   metrics and diagrams are recorded.
 
 **Acceptance evidence:** passing metric tests, validation-only fitted
 temperature, clean and perturbed calibration results/diagrams, model table,
 and MLflow run evidence.
+
+**Verification (2026-12-13):** Full suite passes 30 tests. Run ID
+`bb0721f15056449d9ef3487fe268f4c0` is in `mlflow_phase3.db`; metrics and
+artifact logging were verified. Three models were compared using frozen
+pretrained feature extractors and 3 equal epochs of head training at batch 16,
+seed 42. Temperature was fit to each model's clean validation logits only.
+The ResNet-50 clean test ECE decreased from 0.1729 to 0.0144 after scaling;
+under resolution 56 the same temperature raised ECE from 0.1100 to 0.3031.
+SPSA input-ensemble ECE was 0.1724 before and 0.0140 after scaling. Full
+metrics and reliability-bin data are in `artifacts/phase3_calibration_results.json`.
 
 ## Phase 4 — Runtime overhead, Docker, and end-to-end MLOps
 
@@ -282,3 +294,4 @@ successful build/smoke evidence, MLflow run, and documented end-to-end command.
 | 2026-12-13 | Tracker | Added this requirements map, progress checklist, and phase-specific planned tests. | Complete |
 | 2026-12-13 | 1 | Reused `torch_gpu` Conda environment; installed only missing `datasets` and `seaborn`; all 11 tests passed; preflight, validation sweep, clean test evaluation and MLflow logging completed and preserved in `mlflow_phase1.db`. | Complete |
 | 2026-12-13 | 2 | Added deterministic blur/resolution corruption evaluation, tests, plots and result documentation; all seven conditions completed on validation and test splits; runs stored in `mlflow_phase2.db`. | Complete |
+| 2026-12-13 | 3 | Added ECE/Brier/NLL, validation-only temperature scaling, controlled three-backbone linear-probe comparison, corruption/SPSA calibration analysis, tests, reliability figure and MLflow run. | Complete |
