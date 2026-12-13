@@ -1,6 +1,6 @@
 # SPSA Vehicle Classifier: Implementation Plan and Phase 0 Assessment
 
-**Status:** Phases 0 and 1 complete; Phase 1 baseline reproduced and tested.
+**Status:** Phases 0–4 complete; final synthesis and presentation work remains.
 **Scope:** Complete the research and MLOps work for Group 6. The eventual
 student-wise presentation split is deliberately deferred.
 
@@ -31,8 +31,8 @@ the paper's layer-wise training method.
 | Documentation | README had only a title before Phase 0. | This plan now serves as the project map; usage/setup documentation remains a future task. |
 | Perturbation robustness | No blur, resolution, noise or other degradation evaluation was found. | Not implemented. |
 | Calibration | No ECE, Brier score or temperature scaling implementation was found. | Not implemented. |
-| Runtime cost | No repeatable latency/throughput or memory benchmark was found. | Not implemented. |
-| Container delivery | No Dockerfile or container instructions were found. | Not implemented. |
+| Runtime cost | `src/benchmark.py` and `run_phase4.py` compare synchronized single-pass and K=2 SPSA inference, emitting latency, throughput, variability, overhead ratios, and supported peak-memory measurements. | Implemented and CPU-measured; host-specific results in `docs/phase4-results.md`. |
+| Container delivery | `Dockerfile`, `requirements-container.txt`, and `run_inference.py` provide CPU image inference with optional MLflow logging. | Built and smoke-tested; usage and limitations in `docs/phase4-results.md`. |
 
 ### Existing result interpretation
 
@@ -129,16 +129,23 @@ metadata and metrics are in `mlflow_phase3.db`.
 
 ### Phase 4 — Computational overhead and MLOps packaging
 
-- Benchmark clean single-pass inference and the complete SPSA path at K=2,
+**Status: Complete.** Runtime benchmark artifacts, CPU Docker image, container
+prediction smoke run, and MLflow tracking evidence are recorded in
+[`phase4-results.md`](phase4-results.md).
+
+- [x] Benchmark clean single-pass inference and the complete SPSA path at K=2,
   including the clean forward pass and 2K perturbed examples. Report latency
   per image and batch, throughput, device, warm-up, batch size, repetitions,
   and peak memory where supported.
-- Compare vectorized SPSA execution with the clean baseline under identical
+- [x] Compare vectorized SPSA execution with the clean baseline under identical
   conditions; report overhead ratios and measurement variability.
-- Add a Docker image and documented build/run workflow, including checkpoint
+- [x] Add a Docker image and documented build/run workflow, including checkpoint
   and dataset access expectations and a practical CPU/GPU note.
-- Make experiment runs capture code revision, configuration, dataset/model
-  metadata, metrics and artifacts in MLflow. Document local tracking and
+- [x] Log benchmark code revision/configuration, checkpoint digest, model
+  metadata, metrics and artifacts in MLflow; optional container predictions log
+  prediction configuration, confidence and SPSA metrics. The local database
+  is `mlflow_phase4.db`.
+- [x] Document local MLflow tracking, persistent container mounts, and
   reproducible invocation.
 
 **Deliverables:** benchmark script and report, Dockerfile and usage guide,
@@ -157,19 +164,11 @@ Phase 0 is complete: current code and artifacts have been inventoried, the
 initial measured results have been summarized with their limitations, missing
 work has been identified, and the remaining project is sequenced above.
 
-Items to resolve during implementation (not blockers to this plan):
-
-- Verify the exact dataset version/configuration used by the saved checkpoint
-  and whether the result JSON came from the same checkpoint and source revision.
-- Decide on fixed SPSA random seeds/repeated directions so comparisons are
-  reproducible and uncertainty from estimator randomness is measurable.
-- Fix and report the data normalization coordinate convention for input
-  perturbations; `src/spsa.py` currently adds epsilon directly to normalized
-  tensors.
-- Specify degradation severities, ECE binning, latency hardware and statistical
-  reporting before the corresponding experiments.
-- Review checkpoint/database/artifact size and repository policy before adding
-  further generated outputs.
+Remaining provenance limitation: the original saved checkpoint's precise
+dataset revision and training source revision were not captured with the
+initial model. New Phase 4 benchmark runs record the checkpoint digest and code
+revision. Tracking is local SQLite plus local files; no remote MLflow server is
+configured.
 
 ## 5. Completion criteria
 

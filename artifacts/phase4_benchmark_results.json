@@ -1,0 +1,91 @@
+{
+  "phase": 4,
+  "model_name": "resnet50",
+  "checkpoint": "checkpoints/resnet50_7class_best.pt",
+  "checkpoint_sha256": "2659a7e3ee8062ccb429c3148265f0fbc867020f6dc94341b471169378cd6932",
+  "code_revision": "b2827bca9bf5653dbb6905c1a0fe4762aba30708",
+  "working_tree_dirty": true,
+  "dataset": "synthetic ImageNet-normalized tensors; dataset I/O excluded",
+  "input_shape": [
+    3,
+    224,
+    224
+  ],
+  "device": "cpu",
+  "hardware": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+  "processor": "AMD Ryzen 5 5600H with Radeon Graphics",
+  "torch_version": "2.5.1",
+  "python_version": "3.10.20",
+  "warmup": 2,
+  "repetitions": 10,
+  "batch_sizes": [
+    1,
+    4
+  ],
+  "epsilon": 0.005,
+  "k": 2,
+  "seed": 42,
+  "timing_note": "Synchronized wall clock; SPSA includes clean forward, random directions, and 2K perturbed examples.",
+  "measurements": [
+    {
+      "mode": "single_pass",
+      "batch_size": 1,
+      "k": 0,
+      "repetitions": 10,
+      "warmup": 2,
+      "latency_batch_ms": 51.78778070003318,
+      "latency_batch_std_ms": 12.129111628192405,
+      "latency_image_ms": 51.78778070003318,
+      "throughput_images_per_second": 19.309574314300733,
+      "peak_memory_mb": null,
+      "device": "cpu",
+      "latency_overhead_ms": 0.0,
+      "latency_overhead_ratio": 1.0
+    },
+    {
+      "mode": "spsa",
+      "batch_size": 1,
+      "k": 2,
+      "repetitions": 10,
+      "warmup": 2,
+      "latency_batch_ms": 212.4028535999969,
+      "latency_batch_std_ms": 10.337247910594835,
+      "latency_image_ms": 212.4028535999969,
+      "throughput_images_per_second": 4.708034675858115,
+      "peak_memory_mb": null,
+      "device": "cpu",
+      "latency_overhead_ms": 160.6150728999637,
+      "latency_overhead_ratio": 4.101408686158679
+    },
+    {
+      "mode": "single_pass",
+      "batch_size": 4,
+      "k": 0,
+      "repetitions": 10,
+      "warmup": 2,
+      "latency_batch_ms": 173.0448789001457,
+      "latency_batch_std_ms": 14.57577425028454,
+      "latency_image_ms": 43.261219725036426,
+      "throughput_images_per_second": 23.115390790086146,
+      "peak_memory_mb": null,
+      "device": "cpu",
+      "latency_overhead_ms": 0.0,
+      "latency_overhead_ratio": 1.0
+    },
+    {
+      "mode": "spsa",
+      "batch_size": 4,
+      "k": 2,
+      "repetitions": 10,
+      "warmup": 2,
+      "latency_batch_ms": 995.1097063998532,
+      "latency_batch_std_ms": 22.280064123831774,
+      "latency_image_ms": 248.7774265999633,
+      "throughput_images_per_second": 4.019657304390444,
+      "peak_memory_mb": null,
+      "device": "cpu",
+      "latency_overhead_ms": 822.0648274997075,
+      "latency_overhead_ratio": 5.750587435610123
+    }
+  ]
+}

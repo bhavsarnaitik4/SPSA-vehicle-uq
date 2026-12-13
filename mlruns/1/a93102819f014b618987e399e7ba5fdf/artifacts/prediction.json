@@ -1,0 +1,23 @@
+{
+  "predicted_class_index": 2,
+  "predicted_class": "Coupe",
+  "runner_up_class": "Van/Minivan",
+  "confidence": 0.6212098002433777,
+  "probabilities": {
+    "Sedan": 0.026973990723490715,
+    "SUV": 0.027478141710162163,
+    "Coupe": 0.6212098002433777,
+    "Convertible": 0.07866838574409485,
+    "Pickup": 0.022835025563836098,
+    "Van/Minivan": 0.12085191160440445,
+    "Hatchback/Wagon": 0.10198278725147247
+  },
+  "clean_margin": 1.6371029615402222,
+  "s_dir": 0.6987810134887695,
+  "s_grad": 0.5630143284797668,
+  "epsilon": 0.005,
+  "k": 2,
+  "seed": 42,
+  "image": "phase4_sample.png",
+  "checkpoint": "resnet50_7class_best.pt"
+}

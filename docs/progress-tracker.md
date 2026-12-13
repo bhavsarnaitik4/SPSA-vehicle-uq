@@ -6,7 +6,7 @@ project plan and technical sequencing are in
 lands; mark an item complete only when its listed evidence exists and its
 checks pass.
 
-**Overall status:** Phases 0 and 1 complete; later phases not started.
+**Overall status:** Phases 0–4 complete; Phase 5 final synthesis remains.
 **Last reviewed:** 2026-12-13
 **Test policy:** Checks are marked complete only when implemented and run.
 
@@ -224,45 +224,60 @@ metrics and reliability-bin data are in `artifacts/phase3_calibration_results.js
 
 ## Phase 4 — Runtime overhead, Docker, and end-to-end MLOps
 
-**Status: Not started.**
+**Status: Complete.** See [Phase 4 results](phase4-results.md), benchmark
+artifacts in `artifacts/phase4_*`, and experiment records in
+`mlflow_phase4.db`.
 
-- [ ] **4.1 Benchmark protocol:** Define warm-up, repetitions, batch sizes,
+- [x] **4.1 Benchmark protocol:** Define warm-up, repetitions, batch sizes,
   synchronization, hardware/software versions, and peak memory reporting.
-- [ ] **4.2 K=2 comparison:** Measure single-pass latency/throughput against the
+- [x] **4.2 K=2 comparison:** Measure single-pass latency/throughput against the
   full SPSA pipeline with K=2 perturbation pairs, including its clean forward
   pass and 2K perturbed inputs. Report per-image and per-batch absolute and
   relative overhead with variability.
-- [ ] **4.3 Benchmark validation:** Verify benchmark timing boundaries and
+- [x] **4.3 Benchmark validation:** Verify benchmark timing boundaries and
   results are finite, positive and correctly labeled by device, batch size and
   K.
-- [ ] **4.4 Docker package:** Build a container for classifier inference and
+- [x] **4.4 Docker package:** Build a container for classifier inference and
   uncertainty estimation; document build/run steps, checkpoint/data access,
   outputs, CPU usage and GPU requirements where supported.
-- [ ] **4.5 MLflow workflow:** Ensure experiments are discoverable and carry
+- [x] **4.5 MLflow workflow:** Ensure experiments are discoverable and carry
   code revision, configurations, dataset/model provenance, metrics and
   artifacts. Document local tracking and any configured remote tracking.
-- [ ] **4.6 End-to-end run:** Run the documented container or environment from
+- [x] **4.6 End-to-end run:** Run the documented container or environment from
   input through prediction/uncertainty output and experiment logging.
 
 **Planned tests**
 
-- [ ] Unit test: benchmark runner reports expected metadata and rejects
+- [x] Unit test: benchmark runner reports expected metadata and rejects
   invalid warm-up/repetition/batch settings.
-- [ ] Benchmark smoke test: both baseline and K=2 SPSA paths return valid
+- [x] Benchmark smoke test: both baseline and K=2 SPSA paths return valid
   predictions and finite timings; do not assert hardware-specific speed
   thresholds in unit CI.
-- [ ] Docker build test: image builds from a clean context with pinned or
+- [x] Docker build test: image builds from a clean context with pinned or
   documented dependencies.
-- [ ] Container smoke test: a small supplied/sample input produces
+- [x] Container smoke test: a small supplied/sample input produces
   classification and uncertainty outputs matching the host pipeline within
   documented numeric tolerance.
-- [ ] MLflow integration test: a container or documented end-to-end run logs
+- [x] MLflow integration test: a container or documented end-to-end run logs
   params, metrics and artifacts to the configured backend.
-- [ ] Reproducibility check: documented command and configuration recreate the
+- [x] Reproducibility check: documented command and configuration recreate the
   expected output schema and run metadata.
 
 **Acceptance evidence:** benchmark report with K=2, Dockerfile and run guide,
 successful build/smoke evidence, MLflow run, and documented end-to-end command.
+
+**Verification:** Full suite passes 38 tests. On the CPU host (AMD Ryzen 5
+5600H, PyTorch 2.5.1, Python 3.10.20), 2 warm-ups and 10 repetitions gave
+single-pass/K=2 SPSA overhead ratios 4.10× at batch 1 and 5.75× at batch 4.
+CUDA/MPS were unavailable, so GPU memory and GPU timings are not reported.
+`docker build -t spsa-vehicle-uq:phase4 .` built the CPU image with pinned
+PyTorch 2.5.1+cpu/torchvision 0.20.1+cpu and MLflow Skinny 3.16.1 to match the
+host. The mounted-sample container
+prediction and MLflow logging completed after adding Alembic to the minimal
+tracking dependencies; its output and run ID are recorded in the Phase 4
+results note and project artifacts. Exact benchmark rows and provenance are
+in `artifacts/phase4_benchmark_results.json` and
+`artifacts/phase4_benchmark_matrix.csv`.
 
 ## Phase 5 — Final synthesis
 
@@ -295,3 +310,6 @@ successful build/smoke evidence, MLflow run, and documented end-to-end command.
 | 2026-12-13 | 1 | Reused `torch_gpu` Conda environment; installed only missing `datasets` and `seaborn`; all 11 tests passed; preflight, validation sweep, clean test evaluation and MLflow logging completed and preserved in `mlflow_phase1.db`. | Complete |
 | 2026-12-13 | 2 | Added deterministic blur/resolution corruption evaluation, tests, plots and result documentation; all seven conditions completed on validation and test splits; runs stored in `mlflow_phase2.db`. | Complete |
 | 2026-12-13 | 3 | Added ECE/Brier/NLL, validation-only temperature scaling, controlled three-backbone linear-probe comparison, corruption/SPSA calibration analysis, tests, reliability figure and MLflow run. | Complete |
+| 2026-12-13 | Project guide | Added the root project explanation and file-by-file guide; update its current-status, methods, results, and inventory sections after every completed phase. | Current through Phase 3 |
+| 2026-12-13 | 4 | Added synchronized single-pass/K=2 benchmark, latency matrix and plot, image inference CLI, CPU Docker package, MLflow runs and Phase 4 documentation. Full suite passes 38 tests; Docker build and container tracking smoke test completed. | Complete |
+| 2026-12-13 | Project guide | Updated the explanation, file inventory, and current results through Phase 4. | Current through Phase 4 |
