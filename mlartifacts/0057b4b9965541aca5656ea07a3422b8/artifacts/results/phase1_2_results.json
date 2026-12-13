@@ -1,0 +1,124 @@
+{
+  "model_name": "resnet50",
+  "optimal_epsilon": 0.005,
+  "spsa_k": 2,
+  "spsa_seed": 42,
+  "spsa_input_coordinates": "ImageNet-normalized tensor values",
+  "epsilon_sweep_val": {
+    "0.001": {
+      "s_dir_auroc": 0.571951176114729,
+      "s_grad_auroc": 0.5729475819365859,
+      "msp_auroc": 0.8526315789473684,
+      "entropy_auroc": 0.8542542970001067
+    },
+    "0.005": {
+      "s_dir_auroc": 0.5735810113519091,
+      "s_grad_auroc": 0.5757802213444362,
+      "msp_auroc": 0.8526315789473684,
+      "entropy_auroc": 0.8542542970001067
+    },
+    "0.01": {
+      "s_dir_auroc": 0.5637521796377353,
+      "s_grad_auroc": 0.568677271271485,
+      "msp_auroc": 0.8526315789473684,
+      "entropy_auroc": 0.8542542970001067
+    },
+    "0.02": {
+      "s_dir_auroc": 0.5620725241094622,
+      "s_grad_auroc": 0.5584000569374755,
+      "msp_auroc": 0.8526315789473684,
+      "entropy_auroc": 0.8542542970001067
+    }
+  },
+  "classification_metrics": {
+    "top1_accuracy": 0.8705320600272851,
+    "macro_f1": 0.8702166857750037
+  },
+  "misclassification_detection": {
+    "total_test_samples": 7330,
+    "correct_samples": 6381,
+    "misclassified_samples": 949,
+    "metrics": {
+      "s_dir": {
+        "auroc": 0.6048194645292623,
+        "auprc": 0.1782965734012681,
+        "mann_whitney_u_statistic": 3662526.0,
+        "mann_whitney_u_pvalue": 1.700735221194419e-25,
+        "correct_stats": {
+          "count": 6381,
+          "mean": 12.118256568908691,
+          "std": 8.319476127624512,
+          "median": 10.163164138793945,
+          "iqr": 9.977460861206055
+        },
+        "incorrect_stats": {
+          "count": 949,
+          "mean": 15.172687530517578,
+          "std": 9.732918739318848,
+          "median": 13.06205940246582,
+          "iqr": 10.956307411193848
+        }
+      },
+      "s_grad": {
+        "auroc": 0.60566851769008,
+        "auprc": 0.17861237906976724,
+        "mann_whitney_u_statistic": 3667667.5,
+        "mann_whitney_u_pvalue": 6.95862444208968e-26,
+        "correct_stats": {
+          "count": 6381,
+          "mean": 9.514939308166504,
+          "std": 6.42202091217041,
+          "median": 8.0357084274292,
+          "iqr": 7.697055339813232
+        },
+        "incorrect_stats": {
+          "count": 949,
+          "mean": 11.886740684509277,
+          "std": 7.384880542755127,
+          "median": 10.2590970993042,
+          "iqr": 8.468727111816406
+        }
+      },
+      "msp_uncertainty": {
+        "auroc": 0.857533784191048,
+        "auprc": 0.41940715839823417,
+        "mann_whitney_u_statistic": 5192855.0,
+        "mann_whitney_u_pvalue": 1.6047536252340803e-277,
+        "correct_stats": {
+          "count": 6381,
+          "mean": 0.04915444552898407,
+          "std": 0.11315161734819412,
+          "median": 0.0017728209495544434,
+          "iqr": 0.02477884292602539
+        },
+        "incorrect_stats": {
+          "count": 949,
+          "mean": 0.22734712064266205,
+          "std": 0.18664458394050598,
+          "median": 0.1951683759689331,
+          "iqr": 0.33126717805862427
+        }
+      },
+      "entropy": {
+        "auroc": 0.8573815276483514,
+        "auprc": 0.4200779463834922,
+        "mann_whitney_u_statistic": 5191933.0,
+        "mann_whitney_u_pvalue": 2.7535721520121194e-277,
+        "correct_stats": {
+          "count": 6381,
+          "mean": 0.14192259311676025,
+          "std": 0.2630831003189087,
+          "median": 0.014474446885287762,
+          "iqr": 0.12851335434243083
+        },
+        "incorrect_stats": {
+          "count": 949,
+          "mean": 0.5666953325271606,
+          "std": 0.3802558481693268,
+          "median": 0.5967298746109009,
+          "iqr": 0.6001142263412476
+        }
+      }
+    }
+  }
+}

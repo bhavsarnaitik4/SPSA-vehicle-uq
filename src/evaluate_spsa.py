@@ -26,7 +26,8 @@ def run_batched_evaluation(
     dataloader,
     device: torch.device,
     epsilon: float,
-    k: int
+    k: int,
+    seed: int = config.SPSA_SEED
 ) -> Dict[str, np.ndarray]:
     """
     Runs evaluation over dataloader computing clean logits, top-1 predictions,
@@ -40,6 +41,7 @@ def run_batched_evaluation(
     all_s_grad = []
     all_msp = []
     all_entropy = []
+    generator = torch.Generator(device=device).manual_seed(seed)
 
     for images, targets in tqdm(dataloader, desc=f"Eval (eps={epsilon}, K={k})", leave=False):
         images = images.to(device)
@@ -58,7 +60,8 @@ def run_batched_evaluation(
             x=images,
             epsilon=epsilon,
             k=k,
-            clean_logits=clean_logits
+            clean_logits=clean_logits,
+            generator=generator
         )
 
         all_targets.extend(targets.cpu().numpy())
@@ -301,6 +304,14 @@ def run_evaluation(
 
     with mlflow.start_run(run_name="Phase2_SPSA_Evaluation") as run:
         print(f"[MLflow Phase 2] Active Run ID: {run.info.run_id}")
+        mlflow.log_params({
+            "model_name": checkpoint.get("model_name", config.MODEL_NAME),
+            "spsa_k": k,
+            "spsa_seed": config.SPSA_SEED,
+            "epsilon_candidates": ",".join(map(str, config.SPSA_EPSILONS)),
+            "epsilon_selection_metric": "validation_s_dir_auroc",
+            "spsa_input_coordinates": "ImageNet-normalized tensor values"
+        })
 
         # -------------------------------------------------------------
         # Step A: Epsilon Sweep on Validation Set
@@ -346,7 +357,6 @@ def run_evaluation(
         print(f"\n[*] Optimal Epsilon selected: eps* = {best_eps} (Val S_dir AUROC: {best_val_auroc:.4f})")
         mlflow.log_params({
             "optimal_epsilon": best_eps,
-            "spsa_k": k,
             "val_best_s_dir_auroc": best_val_auroc
         })
 
@@ -430,6 +440,8 @@ def run_evaluation(
             "model_name": checkpoint.get("model_name", config.MODEL_NAME),
             "optimal_epsilon": best_eps,
             "spsa_k": k,
+            "spsa_seed": config.SPSA_SEED,
+            "spsa_input_coordinates": "ImageNet-normalized tensor values",
             "epsilon_sweep_val": sweep_results,
             "classification_metrics": cls_metrics,
             "misclassification_detection": {

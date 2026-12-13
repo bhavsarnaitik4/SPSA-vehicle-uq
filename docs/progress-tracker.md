@@ -1,0 +1,270 @@
+# Group 6 Project Progress Tracker
+
+This file is the working checklist for implementation and verification. The
+project plan and technical sequencing are in
+[implementation-plan.md](implementation-plan.md). Update this tracker as work
+lands; mark an item complete only when its listed evidence exists and its
+checks pass.
+
+**Overall status:** Phases 0 and 1 complete; later phases not started.
+**Last reviewed:** 2026-12-13
+**Test policy:** Checks are marked complete only when implemented and run.
+
+## Status legend
+
+- `[x]` Complete and supported by recorded evidence.
+- `[ ]` Not complete.
+- `In progress` Work has started but acceptance evidence is outstanding.
+
+## Requirement coverage
+
+| Requested work | Planned phase | Tracker items |
+|---|---|---|
+| Use SPSA to estimate sensitivity of predicted-class logit margin to image perturbations | 1 | 1.1–1.3 |
+| Compare margin sensitivity on correctly and incorrectly classified vehicle images | 1 | 1.4 |
+| Generate blur and resolution degradations | 2 | 2.1–2.2 |
+| Compare perturbation-based uncertainty with single-pass uncertainty | 2 | 2.3–2.4 |
+| Calculate ECE and Brier score | 3 | 3.1–3.2 |
+| Investigate temperature scaling | 3 | 3.3 |
+| Compare reliability and calibration under image perturbations, including SPSA input perturbations | 2–3 | 2.4, 3.4 |
+| Compare classifier models | 3 | 3.5 |
+| Measure SPSA computational/latency overhead, including K=2 perturbation pairs | 4 | 4.1–4.3 |
+| Package classifier and uncertainty pipeline with Docker | 4 | 4.4 |
+| Track experiments using MLflow | 1–4 | 1.5, 2.5, 3.6, 4.5 |
+| Relate the project to *SPSA for Layer-Wise Training of Deep Networks* (2018) | 0, final synthesis | 0.2, 5.1 |
+
+The paper is the inspiration for SPSA as an inexpensive estimator. This
+project's implementation estimates input sensitivity at inference; it does
+not claim to implement layer-wise SPSA training. SPSA avoids a separate
+training procedure for uncertainty, while its inference-time perturbation
+forwards still have measurable computational cost. Phase 4 measures that
+trade-off instead of assuming it is free.
+
+## Phase 0 — Understanding, plan, and current-state documentation
+
+**Status: Complete.**
+
+- [x] Inspect the repository's source, checkpoint, outputs, requirements, and
+  existing MLflow files.
+- [x] Record implemented baseline training and clean-set SPSA evaluation.
+- [x] Record known missing analyses and sequence remaining implementation.
+- [x] Document initial saved results as existing artifacts, not newly rerun
+  results.
+- [x] Link the implementation plan from the README.
+
+**Evidence:** [implementation-plan.md](implementation-plan.md), README, current
+source and artifacts. No tests were run during Phase 0.
+
+## Phase 1 — Baseline uncertainty and SPSA margin sensitivity
+
+**Status: Complete.** Estimator changes, test suite and clean-data evaluation
+are complete; evidence is recorded below.
+
+- [x] **1.1 Definition and input semantics:** Document predicted top-1 versus
+  runner-up logit margin, SPSA finite difference, `s_dir` and `s_grad`, epsilon,
+  K, image normalization coordinates, and score direction.
+- [x] **1.2 Reproducibility:** Make SPSA direction generation controllable and
+  record seeds/configuration; verify identical results for identical seeds.
+- [x] **1.3 Epsilon selection protocol:** Tune epsilon on validation data only
+  and reserve the test split for final results.
+- [x] **1.4 Correct/incorrect comparison:** Evaluate clean accuracy and compare
+  the logit margin and SPSA sensitivity distributions on correctly and
+  incorrectly classified vehicle images. Report AUROC/AUPRC against MSP and
+  entropy, distribution summaries, and statistical significance.
+- [x] **1.5 MLflow evidence:** Log run configuration, code/model/dataset
+  provenance, metrics and plots.
+
+**Planned tests**
+
+- [x] Unit test: hand-constructed logits produce the expected top-1 and
+  runner-up margin.
+- [x] Unit test: a deterministic linear toy model yields the expected finite
+  difference and sensitivity for fixed Rademacher directions.
+- [x] Unit test: output keys, shapes, finite values and non-negative
+  sensitivities hold for batches, including batch size one and supported
+  perturbation-pair counts.
+- [x] Unit test: a model with constant logits produces zero margin sensitivity
+  (within numerical tolerance).
+- [x] Data/metric test: correct-versus-incorrect labels and uncertainty score
+  orientation are handled as intended; degenerate all-correct/all-incorrect
+  inputs return documented behavior.
+- [x] Integration test: the full dataset evaluation produces the expected
+  metrics and logs MLflow parameters/metrics/artifacts.
+- [x] Reproducibility check: identical model, data, epsilon, K and seed produce
+  identical results on the same supported backend.
+
+**Acceptance evidence:** test output, documented estimator conventions,
+versioned experiment config, results table/plots, and MLflow run link or run ID.
+
+**Verification note (2026-12-13):** All 11 tests passed in the pre-existing
+`torch_gpu` Conda environment. The end-to-end command
+`python run_phase1_2.py --skip_training --batch_size 32` completed using the
+existing checkpoint and Stanford Cars dataset. MLflow used a fresh temporary
+database because the repository's `mlflow.db` has an older schema than the
+installed MLflow version; the original database was left unchanged. The run
+used seed 42, K=2, selected epsilon 0.005 using validation `s_dir` AUROC, and
+logged to temporary run ID `0057b4b9965541aca5656ea07a3422b8`.
+The new tracking database is preserved as `mlflow_phase1.db`; the existing
+older-schema `mlflow.db` was not migrated or overwritten. To inspect the new
+run, launch MLflow with `MLFLOW_TRACKING_URI=sqlite:///mlflow_phase1.db`.
+
+Final clean test results: 87.05% top-1 accuracy, 0.8702 macro F1, `s_dir`
+AUROC 0.6048/AUPRC 0.1783, `s_grad` AUROC 0.6057/AUPRC 0.1786, MSP AUROC
+0.8575, and entropy AUROC 0.8574. The Mann–Whitney p-value for `s_dir`
+correct/incorrect score distributions was 1.70e-25. This supports a
+statistical difference, but SPSA is weaker than single-pass baselines for
+clean-set error detection. Results and plots are in `artifacts/`.
+
+## Phase 2 — Perturbation-based reliability
+
+**Status: Not started.**
+
+- [ ] **2.1 Degradation definitions:** Implement deterministic blur and
+  resolution degradation with explicit severity settings; document transform
+  order and image value range. Add other degradations only as a named,
+  reproducible extension.
+- [ ] **2.2 Evaluation matrix:** Apply each degradation/severity consistently
+  to validation and test images. Keep validation for choices and test for final
+  reporting.
+- [ ] **2.3 Uncertainty comparison:** Compare SPSA uncertainty to single-pass
+  MSP and entropy under clean and degraded inputs; report classification
+  accuracy/macro F1 and error-detection AUROC/AUPRC.
+- [ ] **2.4 Reliability analysis:** Check whether uncertainty changes with
+  degradation severity and tracks errors. Include the comparison between
+  degraded-image single-pass uncertainty and SPSA-based perturbation
+  uncertainty, clearly describing each input protocol.
+- [ ] **2.5 MLflow evidence:** Track degradation types/severity, metrics,
+  configuration and plots.
+
+**Planned tests**
+
+- [ ] Unit test: degradation functions preserve image shape, channel count,
+  dtype/range and labels, and do not mutate their inputs.
+- [ ] Unit test: same severity and seed reproduce the same degraded image;
+  increasing blur/downsampling severity has the documented effect.
+- [ ] Integration test: clean and degraded evaluation uses matching sample
+  IDs/labels and emits a result for every configured severity and metric.
+- [ ] Regression test: severity zero or identity mode matches clean input and
+  clean evaluation outputs.
+- [ ] MLflow integration test: degradation parameters and result artifacts are
+  logged and retrievable.
+
+**Acceptance evidence:** degradation unit/integration checks, severity
+configuration, per-severity results and plots, and MLflow run evidence.
+
+## Phase 3 — Calibration and model comparison
+
+**Status: Not started.**
+
+- [ ] **3.1 ECE:** Implement expected calibration error with an explicitly
+  documented binning strategy, class-confidence definition, and empty-bin
+  handling.
+- [ ] **3.2 Brier score:** Implement multiclass Brier score with a documented
+  normalization convention; report accuracy and NLL alongside calibration
+  metrics.
+- [ ] **3.3 Temperature scaling:** Fit one scalar temperature on validation
+  logits only; preserve the unscaled model and evaluate both on the untouched
+  test set.
+- [ ] **3.4 Calibration under perturbation:** Report ECE/Brier (and selected
+  supporting metrics) on clean and degraded images, before/after scaling. Add a
+  defined SPSA input-perturbation calibration protocol and state whether
+  calibration scores come from clean, degraded, or perturbed logits.
+- [ ] **3.5 Model comparison:** Compare supported backbones under controlled
+  split, training budget and calibration procedure; report performance and
+  reliability metrics.
+- [ ] **3.6 MLflow evidence:** Log binning/scaling/model/degradation settings,
+  fitted temperature, metrics and reliability diagrams.
+
+**Planned tests**
+
+- [ ] Unit test: ECE and multiclass Brier match hand-computed toy examples,
+  including perfect and confidently wrong predictions.
+- [ ] Unit test: ECE bin boundary, probability normalization, and empty-bin
+  conventions are stable and documented.
+- [ ] Unit test: temperature scaling preserves class argmax for positive
+  temperatures and fitting reduces or does not increase validation NLL within
+  optimizer tolerance on a known synthetic case.
+- [ ] Leakage test: temperature fitting receives validation data only; test
+  labels/logits are not used by fit code.
+- [ ] Integration test: all supported model heads produce compatible logits
+  and calibration metrics for a shared synthetic batch.
+- [ ] Integration test: clean/degraded/SPSA-perturbed calibration evaluation
+  emits the full configured metric set and diagrams.
+- [ ] MLflow integration test: temperature and calibration configuration,
+  metrics and diagrams are recorded.
+
+**Acceptance evidence:** passing metric tests, validation-only fitted
+temperature, clean and perturbed calibration results/diagrams, model table,
+and MLflow run evidence.
+
+## Phase 4 — Runtime overhead, Docker, and end-to-end MLOps
+
+**Status: Not started.**
+
+- [ ] **4.1 Benchmark protocol:** Define warm-up, repetitions, batch sizes,
+  synchronization, hardware/software versions, and peak memory reporting.
+- [ ] **4.2 K=2 comparison:** Measure single-pass latency/throughput against the
+  full SPSA pipeline with K=2 perturbation pairs, including its clean forward
+  pass and 2K perturbed inputs. Report per-image and per-batch absolute and
+  relative overhead with variability.
+- [ ] **4.3 Benchmark validation:** Verify benchmark timing boundaries and
+  results are finite, positive and correctly labeled by device, batch size and
+  K.
+- [ ] **4.4 Docker package:** Build a container for classifier inference and
+  uncertainty estimation; document build/run steps, checkpoint/data access,
+  outputs, CPU usage and GPU requirements where supported.
+- [ ] **4.5 MLflow workflow:** Ensure experiments are discoverable and carry
+  code revision, configurations, dataset/model provenance, metrics and
+  artifacts. Document local tracking and any configured remote tracking.
+- [ ] **4.6 End-to-end run:** Run the documented container or environment from
+  input through prediction/uncertainty output and experiment logging.
+
+**Planned tests**
+
+- [ ] Unit test: benchmark runner reports expected metadata and rejects
+  invalid warm-up/repetition/batch settings.
+- [ ] Benchmark smoke test: both baseline and K=2 SPSA paths return valid
+  predictions and finite timings; do not assert hardware-specific speed
+  thresholds in unit CI.
+- [ ] Docker build test: image builds from a clean context with pinned or
+  documented dependencies.
+- [ ] Container smoke test: a small supplied/sample input produces
+  classification and uncertainty outputs matching the host pipeline within
+  documented numeric tolerance.
+- [ ] MLflow integration test: a container or documented end-to-end run logs
+  params, metrics and artifacts to the configured backend.
+- [ ] Reproducibility check: documented command and configuration recreate the
+  expected output schema and run metadata.
+
+**Acceptance evidence:** benchmark report with K=2, Dockerfile and run guide,
+successful build/smoke evidence, MLflow run, and documented end-to-end command.
+
+## Phase 5 — Final synthesis
+
+**Status: Not started.**
+
+- [ ] Consolidate methods, results, statistical uncertainty, limitations and
+  conclusions across phases.
+- [ ] Confirm each requirement in the coverage table maps to completed code,
+  passing checks and report evidence.
+- [ ] Prepare the final student-wise explanation only after implementation is
+  complete; implementation ownership remains shared until then.
+- [ ] Include the relationship to the 2018 base paper accurately and explain
+  the inference-time cost trade-off.
+
+**Planned final checks**
+
+- [ ] Documentation audit: every reported metric links to a reproducible run
+  and specifies data split/configuration.
+- [ ] Traceability audit: every requested work item in the coverage table has
+  implementation, test and evidence references.
+- [ ] Clean-start audit: a new environment can follow setup and reproduce the
+  documented inference/evaluation workflow.
+
+## Progress log
+
+| Date | Phase | Change/evidence | Status |
+|---|---|---|---|
+| 2026-12-13 | 0 | Reviewed source, checkpoint, saved results, plots and MLflow artifacts; wrote [implementation plan](implementation-plan.md). | Complete |
+| 2026-12-13 | Tracker | Added this requirements map, progress checklist, and phase-specific planned tests. | Complete |
+| 2026-12-13 | 1 | Reused `torch_gpu` Conda environment; installed only missing `datasets` and `seaborn`; all 11 tests passed; preflight, validation sweep, clean test evaluation and MLflow logging completed and preserved in `mlflow_phase1.db`. | Complete |

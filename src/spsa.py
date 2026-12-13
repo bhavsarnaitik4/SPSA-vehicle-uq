@@ -8,12 +8,14 @@ def compute_spsa_sensitivity(
     x: torch.Tensor,
     epsilon: float = 0.01,
     k: int = 2,
-    clean_logits: Optional[torch.Tensor] = None
+    clean_logits: Optional[torch.Tensor] = None,
+    generator: Optional[torch.Generator] = None
 ) -> Dict[str, torch.Tensor]:
     """
     Vectorized batched SPSA logit margin sensitivity estimator.
 
-    Given normalized input batch x in R^(B x 3 x 224 x 224), perturbation scale epsilon,
+    Given ImageNet-normalized input batch x in R^(B x C x H x W), perturbation scale epsilon
+    in normalized-tensor coordinates,
     and perturbation pairs K (default 2):
     1. Computes clean logits z = f(x) (if not provided) and finds top-1 class c1 and runner-up c2.
     2. Samples K Rademacher perturbations Delta in {-1, +1}^(B x K x 3 x 224 x 224) directly on device.
@@ -28,6 +30,13 @@ def compute_spsa_sensitivity(
            bar_g(x) = (1 / K) * sum_{k=1}^K d_k(x) * Delta_k
            S_grad(x) = ||bar_g(x)||_2 / sqrt(D) = sqrt( mean(bar_g(x)^2) )
     """
+    if x.ndim != 4:
+        raise ValueError(f"Expected x with shape (B, C, H, W), got {tuple(x.shape)}")
+    if epsilon <= 0:
+        raise ValueError("epsilon must be greater than zero")
+    if k <= 0:
+        raise ValueError("k must be greater than zero")
+
     model.eval()
     b_size, c_in, height, width = x.shape
     device = x.device
@@ -43,7 +52,10 @@ def compute_spsa_sensitivity(
 
     # 2. Sample K Rademacher perturbations Delta in {-1, +1}
     # Shape: (B, K, C, H, W)
-    delta = (torch.randint(0, 2, (b_size, k, c_in, height, width), device=device, dtype=x.dtype) * 2.0 - 1.0)
+    delta = (torch.randint(
+        0, 2, (b_size, k, c_in, height, width), device=device,
+        dtype=x.dtype, generator=generator
+    ) * 2.0 - 1.0)
 
     # 3. Form perturbed inputs: x + eps * Delta and x - eps * Delta
     x_expanded = x.unsqueeze(1).expand(b_size, k, c_in, height, width)

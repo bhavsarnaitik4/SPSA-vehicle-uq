@@ -25,7 +25,7 @@ def get_device() -> torch.device:
 DEVICE = get_device()
 
 # MLflow SQLite Persistent Backend Configuration
-MLFLOW_TRACKING_URI = "sqlite:///mlflow.db"
+MLFLOW_TRACKING_URI = os.environ.get("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db")
 EXPERIMENT_NAME = "SPSA-Vehicle-Uncertainty"
 ARTIFACT_LOCATION = "./mlartifacts"
 
@@ -70,6 +70,7 @@ LR = 2e-4
 WEIGHT_DECAY = 1e-4
 MODEL_NAME = "resnet50"
 SPSA_K = 2
+SPSA_SEED = 42
 SPSA_EPSILONS = [0.001, 0.005, 0.01, 0.02]
 
 CHECKPOINT_DIR = "checkpoints"
