@@ -156,6 +156,28 @@ useful in a deployment. The complete result matrix, evidence links, and
 limitations are in the [final technical synthesis](docs/final-synthesis.md);
 the cross-phase figure is `artifacts/final_synthesis_summary.png`.
 
+## Explaining the results across phases
+
+Read the results as tests of different properties. Accuracy measures correct
+classification; error-detection AUROC measures whether an uncertainty score
+ranks mistakes above correct predictions (0.5 is chance ranking). ECE, Brier,
+and NLL measure probability quality, where lower is better. Runtime ratios
+compare the complete K=2 SPSA path with one clean model pass.
+
+| Part | Main result | What it tells us |
+|---|---|---|
+| Clean baseline | 87.05% accuracy; `s_dir` AUROC 0.6048 vs. MSP 0.8575 and entropy 0.8574 | SPSA sensitivity tracks some clean errors, but it is a weaker error-ranking signal than single-pass confidence. |
+| Blur/resolution reliability | At blur sigma 3, accuracy is 49.36% and `s_dir` AUROC 0.4931; at resolution 28, accuracy is 23.36% and `s_dir` AUROC 0.4924 | Severe image degradation hurts classification, and SPSA error ranking approaches chance while MSP and entropy stay higher. |
+| Calibration/model comparison | Clean ResNet-50 ECE drops from 0.1729 to 0.0144 after scaling; resolution-56 ECE rises from 0.1100 to 0.3031 | Clean-data temperature scaling helps matching confidence to accuracy on similar inputs but can transfer poorly to a different corruption. |
+| Runtime/delivery | Full K=2 SPSA latency is 4.10× single pass at batch 1 and 5.75× at batch 4 on the tested CPU | SPSA avoids training another uncertainty model, but its inference cost is substantial on this host. These CPU measurements do not establish GPU latency. |
+
+The model comparison uses a three-epoch frozen-feature head-training budget.
+Its ResNet-50 accuracy (0.6216) is not directly comparable to the separate
+Phase 1 fine-tuned checkpoint (0.8705). The full matrices, conditions, and
+method details are in [final-synthesis.md](docs/final-synthesis.md) and the
+linked phase reports. The [student-wise contribution map](docs/student-wise-contributions.md)
+organizes these results around the four original assignment areas.
+
 ## How to run the completed phases
 
 Install the project dependencies with `python -m pip install -r
@@ -239,6 +261,9 @@ python scripts/generate_final_summary.py
 | `docs/phase3-results.md` | Phase 3 calibration definitions, model comparison, results, and limitations. |
 | `docs/phase4-results.md` | Runtime protocol and measurements, Docker usage, MLflow tracking, verification, and limitations. |
 | `docs/final-synthesis.md` | Cross-phase findings, result matrices, limitations, reproducibility commands, and requirement-to-evidence map. |
+| `docs/student-wise-contributions.md` | Maps the four original student workstreams to implementation, tests, findings, and evidence for explanation. |
+| `docs/project-report-review.md` | Records the calibration wording correction and cover-field check for the submitted report PDF. |
+| `SPSA_Vehicle_Uncertainty_Project_Report.pdf` | Formatted 23-page group report covering requirements, methods, results, discussion, references, and appendices. |
 | `SPSA PE project Explanation.md` | This project overview and file guide; update it whenever a new phase is completed. |
 
 ### Checkpoints, generated outputs, and experiment records

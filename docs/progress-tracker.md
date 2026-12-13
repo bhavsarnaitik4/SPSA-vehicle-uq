@@ -285,7 +285,8 @@ in `artifacts/phase4_benchmark_results.json` and
 
 **Status: Complete for technical synthesis.** The final report is
 [final-synthesis.md](final-synthesis.md); the student-wise presentation is
-deferred as requested.
+deferred as requested. The assignment-to-workstream mapping is in
+[student-wise-contributions.md](student-wise-contributions.md).
 
 - [x] Consolidate methods, results, statistical evidence, limitations and
   conclusions across phases.
@@ -329,3 +330,4 @@ from saved JSON and checked as a nonempty output file. See
 | 2026-12-13 | Project guide | Updated the explanation, file inventory, and current results through Phase 4. | Current through Phase 4 |
 | 2026-12-13 | 5 | Added final technical synthesis, requirement-to-code/test/evidence map, cross-phase summary matrix, and backbone/result-artifact audit tests. Full suite passes 41 tests. Student-wise presentation deferred per user instruction. | Complete |
 | 2026-12-13 | Project guide | Updated the explanation and README with final technical conclusions and Phase 5 file/artifact references. | Current through Phase 5 |
+| 2026-12-13 | Contribution map | Mapped the original four student assignments to implementation, tests, results and evidence; clarified this is a task-based explanation split, not commit authorship. Added a cross-phase result interpretation to the project guide. | Complete |

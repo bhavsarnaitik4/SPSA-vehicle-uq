@@ -174,5 +174,7 @@ regenerated from the Phase 2–4 JSON results with
   latency and throughput.
 - MLflow is configured as local SQLite plus local filesystem artifacts; no
   remote tracking server is configured.
-- The final student-wise presentation and division of contributions are
-  deliberately deferred per the current instruction.
+- The task-based student-wise contribution map is in
+  [student-wise-contributions.md](student-wise-contributions.md). It maps
+  workstreams for explanation and is not an audit of individual commit
+  authorship. The presentation itself remains deferred.

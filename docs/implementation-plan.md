@@ -160,7 +160,8 @@ MLflow-tracked runs, and an end-to-end reproducibility guide.
 **Completed:** [`final-synthesis.md`](final-synthesis.md) contains the
 conclusions and traceability matrix; `artifacts/final_synthesis_summary.png`
 shows error-ranking, calibration, and runtime evidence. The student-wise
-presentation is deferred per the user's instruction and is not part of this
+workstream map is in [`student-wise-contributions.md`](student-wise-contributions.md).
+The presentation is deferred per the user's instruction and is not part of this
 phase's deliverable.
 
 ## 4. Phase 0 completion and open questions
