@@ -6,11 +6,13 @@ degradation reliability, probability calibration, model comparison, runtime
 overhead, Docker inference, and local MLflow tracking.
 
 See [the implementation plan](docs/implementation-plan.md) for the project
-scope, work already present, known results, remaining phases, and Phase 0
-assessment. Track phase progress and planned verification in the
+scope, implementation sequence, completion status, and known limitations.
+Track phase progress and verification evidence in the
 [progress tracker](docs/progress-tracker.md).
 For the project's motivation, methods, current results, and file-by-file guide,
 see [SPSA PE project Explanation.md](SPSA%20PE%20project%20Explanation.md).
+For the combined findings, requirement-to-evidence map, and final technical
+conclusion, see the [final synthesis](docs/final-synthesis.md).
 
 Run the Phase 2 blur and resolution reliability experiment with
 `python run_phase2.py --split test --batch_size 32`. See

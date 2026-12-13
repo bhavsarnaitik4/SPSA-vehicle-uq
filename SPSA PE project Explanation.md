@@ -14,7 +14,7 @@ Networks*. The paper motivates SPSA as a way to estimate effects without
 computing a full gradient. Our project adapts SPSA to **inference-time input
 sensitivity**. It does not implement the paper's layer-wise training method.
 The approach avoids training a separate uncertainty model, but it still adds
-inference computation. Phase 4 will measure that cost.
+inference computation; Phase 4 measured that cost.
 
 ## The classifier and its data
 
@@ -143,6 +143,19 @@ Docker image takes an image and checkpoint through bind mounts, keeping the
 benchmark and inference metadata; the benchmark run and container smoke run
 are stored in `mlflow_phase4.db`.
 
+## Final technical conclusion — Phase 5 complete
+
+Across the saved results, SPSA sensitivity was statistically associated with
+clean classification errors, but single-pass MSP and entropy ranked errors
+better. SPSA error-ranking performance approached chance under severe blur and
+resolution loss. Clean-validation temperature scaling improved clean and
+mild-blur calibration but worsened calibration under resolution loss. At K=2,
+the measured CPU SPSA path took 4.10× and 5.75× the single-pass latency at batch
+sizes 1 and 4. These findings make inference cost relevant to whether SPSA is
+useful in a deployment. The complete result matrix, evidence links, and
+limitations are in the [final technical synthesis](docs/final-synthesis.md);
+the cross-phase figure is `artifacts/final_synthesis_summary.png`.
+
 ## How to run the completed phases
 
 Install the project dependencies with `python -m pip install -r
@@ -163,6 +176,9 @@ MLFLOW_TRACKING_URI=sqlite:///mlflow_phase3.db python run_phase3.py --epochs 3 -
 
 # Tests
 python -m pytest -q
+
+# Regenerate the Phase 5 cross-phase matrix figure
+python scripts/generate_final_summary.py
 ```
 
 ## File guide
@@ -179,6 +195,7 @@ python -m pytest -q
 | `run_phase2.py` | Command-line entry point for blur/resolution reliability evaluation. |
 | `run_phase3.py` | Command-line entry point for backbone comparison and calibration. |
 | `run_phase4.py` | Measures clean and full K-pair SPSA runtime and logs benchmark evidence to MLflow. |
+| `scripts/generate_final_summary.py` | Regenerates the cross-phase figure from saved Phase 2–4 result JSON files. |
 | `run_inference.py` | Predicts one image and estimates SPSA sensitivity; optionally logs prediction metrics to MLflow. |
 
 ### Source modules
@@ -210,6 +227,7 @@ python -m pytest -q
 | `tests/test_calibration.py` | Hand-computed ECE/Brier, bin edges, temperature behavior, input validation, SPSA averaging, and reliability diagrams. |
 | `tests/test_benchmark.py` | Benchmark configuration validation, finite timing outputs, K metadata, and overhead calculations. |
 | `tests/test_inference.py` | Prediction schema, normalized probabilities, nonnegative sensitivities, and seeded repeatability. |
+| `tests/test_final_synthesis.py` | Saved phase-matrix coverage and summary-figure generation. |
 
 ### Documentation
 
@@ -220,6 +238,7 @@ python -m pytest -q
 | `docs/phase2-results.md` | Phase 2 degradation protocol, results, interpretation, and limitations. |
 | `docs/phase3-results.md` | Phase 3 calibration definitions, model comparison, results, and limitations. |
 | `docs/phase4-results.md` | Runtime protocol and measurements, Docker usage, MLflow tracking, verification, and limitations. |
+| `docs/final-synthesis.md` | Cross-phase findings, result matrices, limitations, reproducibility commands, and requirement-to-evidence map. |
 | `SPSA PE project Explanation.md` | This project overview and file guide; update it whenever a new phase is completed. |
 
 ### Checkpoints, generated outputs, and experiment records
@@ -241,6 +260,7 @@ python -m pytest -q
 | `artifacts/phase4_benchmark_results.json` | Hardware/software provenance and precise per-condition Phase 4 benchmark measurements. |
 | `artifacts/phase4_benchmark_matrix.csv` | Runtime matrix with per-batch latency, throughput, variability, and SPSA overhead. |
 | `artifacts/phase4_runtime_comparison.png` | Phase 4 latency-per-image and throughput figure. |
+| `artifacts/final_synthesis_summary.png` | Three-panel summary of degradation error ranking, calibration transfer, and K=2 runtime overhead. |
 | `artifacts/phase4_sample.png` | Small synthetic RGB input used to smoke-test container prediction; not a Stanford Cars evaluation sample. |
 | `artifacts/phase4_container_prediction.json` | Prediction and SPSA scores produced by the Docker smoke run. |
 | `mlflow_phase4.db` | Phase 4 benchmark and container inference run metadata and metrics. |

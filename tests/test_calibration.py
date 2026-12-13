@@ -3,6 +3,7 @@ import torch
 from torch import nn
 
 from src.calibration import calibration_metrics, fit_temperature, reliability_bins
+from src.model import build_model
 from src.phase3 import _evaluate_logits, _plot_reliability_diagrams
 
 
@@ -72,3 +73,16 @@ def test_reliability_diagram_plotter_writes_image(tmp_path):
     target = tmp_path / "reliability.png"
     _plot_reliability_diagrams(data, str(target))
     assert target.is_file() and target.stat().st_size > 0
+
+
+def test_supported_backbones_share_seven_logit_calibration_contract():
+    images = torch.randn(1, 3, 64, 64)
+    labels = torch.tensor([2])
+    for name in ("resnet50", "resnet18", "mobilenet_v3_small"):
+        model = build_model(name, num_classes=7, pretrained=False).eval()
+        with torch.no_grad():
+            logits = model(images)
+            probabilities = torch.softmax(logits, dim=1)
+        assert logits.shape == (1, 7)
+        metrics = calibration_metrics(probabilities, labels, bins=5)
+        assert all(torch.isfinite(torch.tensor(value)) for value in metrics.values())

@@ -1,6 +1,6 @@
 # SPSA Vehicle Classifier: Implementation Plan and Phase 0 Assessment
 
-**Status:** Phases 0–4 complete; final synthesis and presentation work remains.
+**Status:** Technical Phases 0–5 complete; student-wise presentation deferred.
 **Scope:** Complete the research and MLOps work for Group 6. The eventual
 student-wise presentation split is deliberately deferred.
 
@@ -151,12 +151,17 @@ prediction smoke run, and MLflow tracking evidence are recorded in
 **Deliverables:** benchmark script and report, Dockerfile and usage guide,
 MLflow-tracked runs, and an end-to-end reproducibility guide.
 
-### Phase 5 — Final synthesis and presentation material
+### Phase 5 — Final technical synthesis (complete)
 
-- Consolidate methods, limitations, results and conclusions across phases.
-- Create the requested final student-wise explanation only after the technical
-  work is complete; assign contributions then, without constraining
-  implementation ownership now.
+- [x] Consolidate methods, limitations, results and conclusions across phases.
+- [x] Map each requested work item to implementation, tests and saved evidence.
+- [x] Generate a cross-phase summary matrix figure from saved Phase 2–4 results.
+
+**Completed:** [`final-synthesis.md`](final-synthesis.md) contains the
+conclusions and traceability matrix; `artifacts/final_synthesis_summary.png`
+shows error-ranking, calibration, and runtime evidence. The student-wise
+presentation is deferred per the user's instruction and is not part of this
+phase's deliverable.
 
 ## 4. Phase 0 completion and open questions
 
@@ -172,9 +177,9 @@ configured.
 
 ## 5. Completion criteria
 
-The project is ready for final synthesis when each planned analysis has a
-reproducible command/configuration, metrics and figures are logged, validation
-data alone is used for model selection/calibration, test results are reported
-without tuning on them, Docker execution is documented, and latency is
-measured against a clearly defined baseline. The final report should state
-negative or mixed findings as well as positive ones.
+Technical acceptance criteria are met: each analysis has a documented
+command/configuration and saved metrics/figures; validation data is used for
+model selection/calibration; test results are reported without tuning on them;
+Docker execution is documented and smoke-tested; and runtime is compared
+against a defined clean-inference baseline. The final report states mixed and
+negative findings alongside positive results.

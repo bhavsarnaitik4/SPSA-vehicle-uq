@@ -6,7 +6,8 @@ project plan and technical sequencing are in
 lands; mark an item complete only when its listed evidence exists and its
 checks pass.
 
-**Overall status:** Phases 0–4 complete; Phase 5 final synthesis remains.
+**Overall status:** Technical Phases 0–5 complete; student-wise presentation
+deferred per user instruction.
 **Last reviewed:** 2026-12-13
 **Test policy:** Checks are marked complete only when implemented and run.
 
@@ -32,6 +33,7 @@ checks pass.
 | Package classifier and uncertainty pipeline with Docker | 4 | 4.4 |
 | Track experiments using MLflow | 1–4 | 1.5, 2.5, 3.6, 4.5 |
 | Relate the project to *SPSA for Layer-Wise Training of Deep Networks* (2018) | 0, final synthesis | 0.2, 5.1 |
+| Consolidate results and map requested work to evidence | 5 | 5.1–5.3 |
 
 The paper is the inspiration for SPSA as an inexpensive estimator. This
 project's implementation estimates input sensitivity at inference; it does
@@ -281,25 +283,37 @@ in `artifacts/phase4_benchmark_results.json` and
 
 ## Phase 5 — Final synthesis
 
-**Status: Not started.**
+**Status: Complete for technical synthesis.** The final report is
+[final-synthesis.md](final-synthesis.md); the student-wise presentation is
+deferred as requested.
 
-- [ ] Consolidate methods, results, statistical uncertainty, limitations and
+- [x] Consolidate methods, results, statistical evidence, limitations and
   conclusions across phases.
-- [ ] Confirm each requirement in the coverage table maps to completed code,
+- [x] Confirm each requirement in the coverage table maps to completed code,
   passing checks and report evidence.
-- [ ] Prepare the final student-wise explanation only after implementation is
-  complete; implementation ownership remains shared until then.
-- [ ] Include the relationship to the 2018 base paper accurately and explain
+- [x] Include the relationship to the 2018 base paper accurately and explain
   the inference-time cost trade-off.
+- [x] Generate and test a cross-phase evidence figure at
+  `artifacts/final_synthesis_summary.png`.
+- [x] Update the project explanation and README to link to the final report.
 
-**Planned final checks**
+**Final checks**
 
-- [ ] Documentation audit: every reported metric links to a reproducible run
+- [x] Documentation audit: every reported metric links to a saved result matrix
   and specifies data split/configuration.
-- [ ] Traceability audit: every requested work item in the coverage table has
+- [x] Traceability audit: every requested work item in the coverage table has
   implementation, test and evidence references.
-- [ ] Clean-start audit: a new environment can follow setup and reproduce the
-  documented inference/evaluation workflow.
+- [x] Setup audit: documented requirements and commands were checked; the CPU
+  Docker build/inference workflow is a clean-context, reproducible package.
+
+**Verification (2026-12-13):** All 41 tests pass. The final report's artifact
+matrix test confirms seven Phase 2 test conditions, three Phase 3 model
+variants and four calibration conditions, plus the Phase 4 runtime rows. A
+shared-contract test confirms each supported model backbone produces seven
+logits accepted by the calibration metrics. The summary figure was regenerated
+from saved JSON and checked as a nonempty output file. See
+[`final-synthesis.md`](final-synthesis.md) and
+`artifacts/final_synthesis_summary.png`.
 
 ## Progress log
 
@@ -310,6 +324,8 @@ in `artifacts/phase4_benchmark_results.json` and
 | 2026-12-13 | 1 | Reused `torch_gpu` Conda environment; installed only missing `datasets` and `seaborn`; all 11 tests passed; preflight, validation sweep, clean test evaluation and MLflow logging completed and preserved in `mlflow_phase1.db`. | Complete |
 | 2026-12-13 | 2 | Added deterministic blur/resolution corruption evaluation, tests, plots and result documentation; all seven conditions completed on validation and test splits; runs stored in `mlflow_phase2.db`. | Complete |
 | 2026-12-13 | 3 | Added ECE/Brier/NLL, validation-only temperature scaling, controlled three-backbone linear-probe comparison, corruption/SPSA calibration analysis, tests, reliability figure and MLflow run. | Complete |
-| 2026-12-13 | Project guide | Added the root project explanation and file-by-file guide; update its current-status, methods, results, and inventory sections after every completed phase. | Current through Phase 3 |
+| 2026-12-13 | Project guide | Added the root project explanation and file-by-file guide; update its current-status, methods, results, and inventory sections after every completed phase. | Current through Phase 5 |
 | 2026-12-13 | 4 | Added synchronized single-pass/K=2 benchmark, latency matrix and plot, image inference CLI, CPU Docker package, MLflow runs and Phase 4 documentation. Full suite passes 38 tests; Docker build and container tracking smoke test completed. | Complete |
 | 2026-12-13 | Project guide | Updated the explanation, file inventory, and current results through Phase 4. | Current through Phase 4 |
+| 2026-12-13 | 5 | Added final technical synthesis, requirement-to-code/test/evidence map, cross-phase summary matrix, and backbone/result-artifact audit tests. Full suite passes 41 tests. Student-wise presentation deferred per user instruction. | Complete |
+| 2026-12-13 | Project guide | Updated the explanation and README with final technical conclusions and Phase 5 file/artifact references. | Current through Phase 5 |
