@@ -1,0 +1,54 @@
+{
+  "batch_size": 4,
+  "device": "mps",
+  "samples": [
+    {
+      "sample_idx": 0,
+      "true_target": 1,
+      "true_class": "SUV",
+      "predicted_class": "Pickup",
+      "runner_up_class": "Convertible",
+      "clean_margin": 0.09496351331472397,
+      "s_dir": 0.2659901976585388,
+      "s_grad": 0.195949986577034,
+      "msp_uncertainty": 0.8256162405014038,
+      "entropy": 1.9330085515975952
+    },
+    {
+      "sample_idx": 1,
+      "true_target": 0,
+      "true_class": "Sedan",
+      "predicted_class": "Pickup",
+      "runner_up_class": "Van/Minivan",
+      "clean_margin": 0.2658314108848572,
+      "s_dir": 0.6261348724365234,
+      "s_grad": 0.46504154801368713,
+      "msp_uncertainty": 0.8072848320007324,
+      "entropy": 1.9346271753311157
+    },
+    {
+      "sample_idx": 2,
+      "true_target": 2,
+      "true_class": "Coupe",
+      "predicted_class": "Van/Minivan",
+      "runner_up_class": "Pickup",
+      "clean_margin": 0.1130676195025444,
+      "s_dir": 0.06374791264533997,
+      "s_grad": 0.04507068172097206,
+      "msp_uncertainty": 0.825206995010376,
+      "entropy": 1.9385967254638672
+    },
+    {
+      "sample_idx": 3,
+      "true_target": 0,
+      "true_class": "Sedan",
+      "predicted_class": "Pickup",
+      "runner_up_class": "Convertible",
+      "clean_margin": 0.008901283144950867,
+      "s_dir": 0.47715604305267334,
+      "s_grad": 0.3386501967906952,
+      "msp_uncertainty": 0.8312314748764038,
+      "entropy": 1.936078429222107
+    }
+  ]
+}
